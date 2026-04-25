@@ -107,10 +107,25 @@ const HomePage = () => {
 	// posts
 	const [posts, setPosts] = useState<Post[]>([]);
 
-	// dynamic size effect
+	// dynamic size effect — only react to width crossing the mobile breakpoint
+	// so mobile URL-bar show/hide (which fires resize with only height change)
+	// doesn't keep re-toggling the sidebar.
 	useEffect(() => {
+		const MOBILE_BREAKPOINT = 768;
+		let prevIsMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+
+		if (prevIsMobile) {
+			dispatch(commonAction.setToggle(false));
+		} else {
+			setIsListView(false);
+			dispatch(commonAction.setToggle(true));
+		}
+
 		const handleResize = () => {
-			if (window.innerWidth <= 768) {
+			const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+			if (isMobile === prevIsMobile) return;
+			prevIsMobile = isMobile;
+			if (isMobile) {
 				dispatch(commonAction.setToggle(false));
 			} else {
 				setIsListView(false);
@@ -118,9 +133,7 @@ const HomePage = () => {
 			}
 		};
 
-		handleResize();
 		window.addEventListener("resize", handleResize);
-
 		return () => {
 			window.removeEventListener("resize", handleResize);
 		};

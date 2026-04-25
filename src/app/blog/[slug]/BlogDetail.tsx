@@ -187,19 +187,28 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 		}
 	}, [dispatch]);
 
-	// dynamic size effect
+	// dynamic size effect — only close on mobile; never force-open on desktop
+	// so the detail page doesn't override the user's choice (and direct loads
+	// like /blog/1102 don't default to "open"). Width-crossing guard also
+	// prevents mobile URL-bar resize events from toggling the sidebar.
 	useEffect(() => {
+		const MOBILE_BREAKPOINT = 768;
+		let prevIsMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+
+		if (prevIsMobile) {
+			dispatch(commonAction.setToggle(false));
+		}
+
 		const handleResize = () => {
-			if (window.innerWidth <= 768) {
+			const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+			if (isMobile === prevIsMobile) return;
+			prevIsMobile = isMobile;
+			if (isMobile) {
 				dispatch(commonAction.setToggle(false));
-			} else {
-				dispatch(commonAction.setToggle(true));
 			}
 		};
 
-		handleResize();
 		window.addEventListener("resize", handleResize);
-
 		return () => {
 			window.removeEventListener("resize", handleResize);
 		};

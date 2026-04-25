@@ -5,7 +5,7 @@ const initialState: CommonState = {
     isDark: false,
     postId: 0,
     postState: "created",
-    toggle: true,
+    toggle: false,
     search: "",
     renderTab: "글",
     tempSaveToast: {
