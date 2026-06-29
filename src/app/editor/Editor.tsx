@@ -295,6 +295,8 @@ const Editor: React.FC<EditorProps> = ({
   const isDarkMode = useSelector((state) => state.common.isDark);
   const isPublished = postState === 'published';
   const editorRef = useRef<EditorJS | null>(null);
+  // 썸네일 업로드가 끝나기 전에 저장하면 빈 thumbnailUrl 이 전송되어 썸네일이 누락된다.
+  const [isThumbnailUploading, setIsThumbnailUploading] = useState(false);
 
   const parsedInitialData = useMemo(() => {
     if (typeof initialData === 'string') {
@@ -492,11 +494,11 @@ const Editor: React.FC<EditorProps> = ({
         <ConfirmModal message={modalMessage} onClose={closeModal} onCancel={() => {}} onConfirm={onConfirmPublish} />
       </ModalPortal>
       <BlogActionWrapper>
-        {!isReadOnly && <Thumbnail editorMaxWidth={editorMaxWidth} imageUrl={imageUrl} setImageUrl={setImageUrl} />}
+        {!isReadOnly && <Thumbnail editorMaxWidth={editorMaxWidth} imageUrl={imageUrl} setImageUrl={setImageUrl} onUploadingChange={setIsThumbnailUploading} />}
         <ButtonWrapper>
           {!isReadOnly && (
-            <Button onClick={() => {setTimeout(() => {editorRef.current?.save().then(onSave); }, 50); }}color={palette.blue} width="100px">
-				Save
+            <Button onClick={() => { if (isThumbnailUploading) return; setTimeout(() => {editorRef.current?.save().then(onSave); }, 50); }} color={isThumbnailUploading ? palette.gray : palette.blue} width="100px">
+				{isThumbnailUploading ? '업로드 중…' : 'Save'}
 			</Button>
           )}
           {!isReadOnly && !isPublished && <Button onClick={handlePublish} color={palette.green} width="100px">Publish</Button>}

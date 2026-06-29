@@ -22,7 +22,7 @@ import useUtterances from "@/app/hooks/useUtterances";
 import { authAction } from "@/app/store/auth";
 import { checkTokenValidity, getKakaoUserInfo } from "@/app/api/loginApi";
 import { summaryBlog } from "@/app/api/aiApi";
-import { useAutoSave } from '@/app/hooks/useAutoSave';
+import { useAutoSave, isDraftNewerThanServer } from '@/app/hooks/useAutoSave';
 
 interface StyledProps {
 	$isDark: boolean;
@@ -245,12 +245,16 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 		setImageUrl(post.thumbnailUrl);
 
 		// 2. 로컬 스토리지에서 draft 데이터 확인
+		//    draft 가 서버 본문보다 최신일 때만 복원한다. 오래된 draft 로 덮어쓰면 작성분이 사라진다.
 		const savedData = loadFromLocalStorage();
-		if (savedData) {
-			console.log('Found draft data, restoring...');
-			// draft 데이터가 있으면 덮어쓰기
+		if (savedData && isDraftNewerThanServer(savedData.timestamp, post.updatedAt, post.createdAt)) {
+			console.log('Found newer draft data, restoring...');
 			if (savedData.data) setEditordata(savedData.data);
 			if (savedData.imageUrl) setImageUrl(savedData.imageUrl);
+		} else if (savedData) {
+			// 서버가 더 최신 → stale draft 는 폐기하여 이후 덮어쓰기를 막는다.
+			console.log('Stale draft discarded (server is newer)');
+			clearLocalStorage();
 		}
 
 		const tagsAll = async () => {

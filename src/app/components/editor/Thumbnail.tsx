@@ -91,9 +91,10 @@ interface ThumbnailProps {
 	editorMaxWidth: string;
 	imageUrl: string;
 	setImageUrl?: (imageUrl: string) => void;
+	onUploadingChange?: (uploading: boolean) => void;
 }
 
-export const Thumbnail: React.FC<ThumbnailProps> = ({ editorMaxWidth, imageUrl, setImageUrl }) => {
+export const Thumbnail: React.FC<ThumbnailProps> = ({ editorMaxWidth, imageUrl, setImageUrl, onUploadingChange }) => {
 	const { openModal, closeModal, ModalPortal } = useModal();
 	const isDarkMode = useSelector((state) => state.common.isDark);
 	const [thumbnail, setThumbnail] = useState<string | null>(null);
@@ -136,13 +137,15 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ editorMaxWidth, imageUrl, 
 			reader.readAsDataURL(file);
 
 			try {
+				onUploadingChange?.(true);
 				const response = await uploadThumbnail(file);
 				setImageUrl?.(response.fileUrl);
 				console.log('Upload successful:', response);
-				console.log(imageUrl);
 			} catch (error) {
 				console.error('Upload failed:', error);
 				throw error;
+			} finally {
+				onUploadingChange?.(false);
 			}
 		}
 	};

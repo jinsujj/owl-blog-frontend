@@ -18,6 +18,8 @@ export interface DraftData {
   blogId: number;
 }
 
+export { isDraftNewerThanServer } from "./draftUtils";
+
 interface UseAutoSaveProps {
   blogId: number;
   imageUrl: string;
@@ -93,16 +95,14 @@ export const useAutoSave = ({
       typingTimeoutRef.current = null;
     }
 
-    // 현재 에디터 상태를 마지막 저장값으로 맞춰 재저장 방지
+    // 동기 삭제: 빠른 언마운트/네비게이션에도 stale draft 가 남지 않도록 먼저 제거한다.
+    localStorage.removeItem(storageKey);
+
+    // 재저장 방지를 위해 마지막 저장값을 현재 에디터 상태로 맞춘다(가능할 때, best-effort).
     if (editorRef.current && typeof editorRef.current.save === "function") {
-      editorRef.current.save().then((data) => {
-        lastSavedDataRef.current = JSON.stringify(data);
-        localStorage.removeItem(storageKey);
-      }).catch(() => {
-        localStorage.removeItem(storageKey);
-      });
-    } else {
-      localStorage.removeItem(storageKey);
+      editorRef.current.save()
+        .then((data) => { lastSavedDataRef.current = JSON.stringify(data); })
+        .catch(() => {});
     }
   }, [storageKey]);
 
