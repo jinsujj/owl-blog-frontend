@@ -50,6 +50,17 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		display: ${(props) => (props.$isReadOnly ? "block" : "none")};
 	}
 
+	.highlighted-code,
+	.highlighted-code code {
+		white-space: pre !important;
+		word-break: normal !important;
+		overflow-wrap: normal !important;
+	}
+
+	.highlighted-code code {
+		overflow-x: auto;
+	}
+
 
 	#editorjs pre {
 		border: ${(props) => (props.$isReadOnly ? "none" : "1px solid #ccc")};
