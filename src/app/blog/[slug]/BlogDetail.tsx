@@ -17,6 +17,7 @@ import { ActionMeta, MultiValue } from "react-select";
 import styled from "styled-components";
 import { useRouter } from "next/navigation";
 import palette, { tone } from "@/app/styles/palette";
+import { isAxiosError } from "axios";
 import { formatDate } from "@/app/components/card/Card";
 import { TagSelectWrapper, tagSelectStyles } from "@/app/components/editor/tagSelectStyles";
 import MessageModal from "@/app/components/modal/MessageModal";
@@ -318,11 +319,19 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 			setIsReadOnly(false);
 	}, [isLogged]);
 
-	const handleAISummaryClick = () => {
-		setModalMessage("AI 요약이 요청되었습니다.");
-		setAlertColor(palette.blue); 
-		openModal(); 
-		summaryBlog(post.id);
+	const handleAISummaryClick = async () => {
+		try {
+			await summaryBlog(post.id);
+			setModalMessage("AI 요약을 요청했습니다. 잠시 뒤 새로고침하면 반영됩니다.");
+			setAlertColor(palette.blue);
+		} catch (error) {
+			const status = isAxiosError(error) ? error.response?.status : undefined;
+			setModalMessage(status === 401
+				? "로그인이 만료되었습니다. 다시 로그인해 주세요."
+				: "AI 요약 요청에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
+			setAlertColor(palette.red);
+		}
+		openModal();
 	};
 	
 
