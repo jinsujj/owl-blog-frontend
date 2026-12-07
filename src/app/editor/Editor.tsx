@@ -36,18 +36,48 @@ const EditorContainer = styled.div<EditorContainerProps>`
 	.image-tool__image {
 		display: block; 
 		margin: 0 auto; 
-		max-width: 80%;
+		max-width: 100%;
 		height: auto;
 	}
 
+	.image-tool__image-picture {
+		border-radius: 8px;
+	}
+
 	.ce-code__textarea {
-		font-size: 14px !important;
+		padding: 16px 18px;
+		border: 1px solid ${(props) => tone(props.$isDark).border};
+		border-radius: 10px;
+		background: ${(props) => tone(props.$isDark).surface};
+		color: ${(props) => tone(props.$isDark).text};
+		box-shadow: none;
+		font-family: "SFMono-Regular", Menlo, Consolas, "D2Coding", monospace;
+		font-size: 13.5px !important;
+		line-height: 1.7;
 		display: ${(props) => (props.$isReadOnly ? "none" : "block")};
 	}
 
 	.highlighted-code {
-		font-size: 14px !important;
+		font-size: 13.5px !important;
 		display: ${(props) => (props.$isReadOnly ? "block" : "none")};
+	}
+
+	pre.highlighted-code {
+		margin: 6px 0;
+		padding: 0;
+		border-radius: 10px;
+		background: #282c34;
+		overflow: hidden;
+		${(props) => props.$isDark && "box-shadow: inset 0 0 0 1px #2a2a2e;"}
+	}
+
+	.highlighted-code code {
+		display: block;
+		padding: 18px 20px !important;
+		font-family: "SFMono-Regular", Menlo, Consolas, "D2Coding", monospace;
+		line-height: 1.7;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 	}
 
 	.highlighted-code,
@@ -86,9 +116,9 @@ const EditorContainer = styled.div<EditorContainerProps>`
 
 	.cdx-warning {
 		margin: 8px 0;
-		padding: 14px 16px 14px 48px;
-		border-left: 4px solid #f59e0b;
-		border-radius: 8px;
+		padding: 14px 18px 14px 48px;
+		border-left: 3px solid #f59e0b;
+		border-radius: 10px;
 		background: ${(props) => (props.$isDark ? "#2f2a1d" : "#fff8e6")};
 	}
 
@@ -119,14 +149,29 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		line-height: 1.6;
 	}
 
+	.tc-wrap {
+		--color-border: ${(props) => tone(props.$isDark).border};
+	}
+
 	.tc-table {
 		font-size: 15px;
+		line-height: 1.6;
+	}
+
+	.tc-cell {
+		padding: 10px 14px;
 	}
 
 	.tc-table--heading .tc-row:first-child {
-		background: ${(props) => (props.$isDark ? "#2a2a2a" : "#f3f4f6")};
-		font-weight: 700;
+		background: ${(props) => tone(props.$isDark).surface};
+		font-weight: 600;
 	}
+
+	${(props) => props.$isReadOnly && `
+		.tc-cell {
+			border-right: none;
+		}
+	`}
 
 	${(props) => props.$isReadOnly && `
 		.tc-table--heading .tc-row:first-child [contenteditable]:empty:before {
@@ -142,6 +187,41 @@ const EditorContainer = styled.div<EditorContainerProps>`
 
 	.codex-editor--narrow .codex-editor__redactor {
 		margin-right: 0;
+	}
+
+	.ce-block__content a:not(.custom-link-wrapper) {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-decoration-color: ${(props) => (props.$isDark ? "rgba(236, 236, 238, 0.35)" : "rgba(24, 24, 27, 0.3)")};
+		text-underline-offset: 3px;
+		transition: text-decoration-color 0.15s ease;
+	}
+
+	.ce-block__content a:not(.custom-link-wrapper):hover {
+		text-decoration-color: currentColor;
+	}
+
+	.cdx-list__item {
+		padding: 2px 0;
+	}
+
+	.cdx-list__item::before {
+		color: ${(props) => tone(props.$isDark).muted};
+	}
+
+	.ce-delimiter {
+		padding: 1.6em 0;
+		line-height: 1;
+	}
+
+	.ce-delimiter::before {
+		content: "• • •";
+		height: auto;
+		font-size: 11px;
+		line-height: 1;
+		letter-spacing: 0.7em;
+		color: ${(props) => tone(props.$isDark).muted};
 	}
 
 	.ce-paragraph,
@@ -276,10 +356,10 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		flex-direction: column;
 		gap: 8px;
 		padding: 10px;
-		border: 1px solid ${(props) => (props.$isDark ? "#444" : "#ddd")};
-		border-radius: 5px;
-		background: ${(props) => (props.$isDark ? "#222" : "#f9f9f9")};
-		color: ${(props) => (props.$isDark ? "#fff" : "#000")};
+		border: 1px solid ${(props) => tone(props.$isDark).border};
+		border-radius: 10px;
+		background: ${(props) => tone(props.$isDark).surface};
+		color: ${(props) => tone(props.$isDark).text};
 	}
 
 	.custom-link-input {
@@ -310,11 +390,11 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		border-radius: 5px;
+		border-radius: 10px;
 		overflow: hidden;
-		background: ${(props) => (props.$isDark ? "#333" : "#fff")};
+		background: ${(props) => tone(props.$isDark).bg};
 		transition: all 0.3s ease;
-		border: 1px solid ${(props) => (props.$isDark ? "#555" : "#e1e1e1")};
+		border: 1px solid ${(props) => tone(props.$isDark).border};
 	}
 
 	.custom-link-wrapper {
@@ -326,14 +406,14 @@ const EditorContainer = styled.div<EditorContainerProps>`
 	}
 
 	.custom-link-wrapper:hover {
-		background: ${(props) => (props.$isDark ? "#444" : "#f1f1f1")};
+		background: ${(props) => tone(props.$isDark).hover};
 	}
 
 	.custom-link-image {
 		width: 100px;
 		height: 100px;
 		object-fit: cover;
-		border-right: 1px solid ${(props) => (props.$isDark ? "#555" : "#ddd")};
+		border-right: 1px solid ${(props) => tone(props.$isDark).border};
 	}
 
 	.custom-link-text {
@@ -344,16 +424,16 @@ const EditorContainer = styled.div<EditorContainerProps>`
 	}
 
 	.custom-link-title {
-		font-size: 14px;
-		font-weight: bold;
-		color: ${(props) => (props.$isDark ? "#fff" : "#333")};
+		font-size: 15px;
+		font-weight: 600;
+		color: ${(props) => tone(props.$isDark).text};
 		margin: 0;
-		line-height: 1.3;
+		line-height: 1.4;
 	}
 
 	.custom-link-description {
-		font-size: 14px;
-		color: ${(props) => (props.$isDark ? "#aaa" : "#666")};
+		font-size: 13px;
+		color: ${(props) => tone(props.$isDark).sub};
 		margin: 4px 0 0;
 		line-height: 1.4;
 	}
