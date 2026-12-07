@@ -2,6 +2,8 @@ import { PostSummary } from "@/app/api/blogApi";
 import { useSelector } from "@/app/store";
 import Link from "next/link";
 import styled, { keyframes } from "styled-components";
+import { tone } from "@/app/styles/palette";
+import { formatDate } from "../card/Card";
 
 interface StyledProps {
 	$isDark: boolean;
@@ -21,97 +23,84 @@ const fadeIn = keyframes`
 `;
 
 const ListViewContainer = styled.div<StyledProps>`
-    padding-top: 16px;
+    width: 100%;
+    padding-top: 8px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
     animation: ${fadeIn} 0.3s ease-in-out;
 
-    .list-item {
-        display: flex;
-        align-items: center; 
-        gap: 20px;
-        padding: 15px;
-        border-radius: 10px;
-        background-color: ${(props) => (props.$isDark ? "#444" : "#FAFAFA")};
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-        &:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
+    a {
+        text-decoration: none;
+        color: inherit;
     }
 `;
 
 const ListItem = styled.div<StyledProps>`
 	display: flex;
 	align-items: center; 
-	gap: 20px;
-	padding: 15px;
-	border-radius: 10px;
-	background-color: ${(props) =>
-		props.$isPublished
-			? props.$isDark
-				? "#444"
-				: "#FAFAFA"
-			: props.$isDark
-				? "#666"
-				: "#F5F5F5"
-	};
+	gap: 24px;
+	padding: 24px 0;
+	border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
+	opacity: ${(props) => (props.$isPublished ? "0.5" : "1")};
 
-	box-shadow: ${(props) =>
-		props.$isPublished
-			? props.$isDark
-				? "0 2px 5px rgba(0, 0, 0, 0.4)"
-				: "0 2px 5px rgba(0, 0, 0, 0.1)"
-			: props.$isDark
-				? "0 2px 5px rgba(0, 0, 0, 0.2)"
-				: "0 2px 5px rgba(0, 0, 0, 0.05)"
+	&:hover h4 {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
 
-	};
-	opacity: ${(props) => (props.$isPublished ? "0.6" : "1")};
-	transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-	&:hover {
-			transform: translateY(-5px);
-			box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+	@media (max-width: 768px) {
+		flex-direction: column-reverse;
+		align-items: stretch;
+		gap: 14px;
 	}
 `;
 
-const Thumbnail = styled.img`
+const Thumbnail = styled.img<StyledProps>`
+  flex-shrink: 0;
   width: 200px;
-  height: 120px;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  border-radius: 8px;
+  border-radius: 10px;
+  background: ${(props) => tone(props.$isDark).surface};
+  box-shadow: inset 0 0 0 1px ${(props) => tone(props.$isDark).border};
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
 `;
 
 const Content = styled.div<StyledProps>`
 	display: flex;
 	flex-direction: column; 
-	gap: 10px;
+	gap: 8px;
 	flex-grow: 1; 
-	color: ${(props: StyledProps) => (props.$isDark ? "#fff" : "#333")};
+	min-width: 0;
+	color: ${(props: StyledProps) => tone(props.$isDark).text};
 `;
 
-const Title = styled.div<StyledProps>`
-	font-weight: bold;
+const Title = styled.h4<StyledProps>`
+	margin: 0;
+	font-weight: 600;
 	font-size: 18px; 
-	color: ${(props: StyledProps) => (props.$isDark ? "#fff" : "#333")};
+	line-height: 1.45;
+	letter-spacing: -0.02em;
+	color: ${(props: StyledProps) => tone(props.$isDark).text};
 `;
 
 const Summary = styled.div<StyledProps>`
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
 	font-size: 14px;
-	line-height: 1.6;
-	color: ${(props: StyledProps) => (props.$isDark ? "#ddd" : "#666")};
+	line-height: 1.65;
+	color: ${(props: StyledProps) => tone(props.$isDark).sub};
 `;
 
 const Meta = styled.div<StyledProps>`
-	font-size: 12px;
-	color: ${(props: StyledProps) => (props.$isDark ? "#aaa" : "#999")};
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	color: ${(props: StyledProps) => tone(props.$isDark).muted};
 `;
 
 
@@ -127,11 +116,11 @@ const ListView = ({ posts }: ListViewProps) => {
 			{posts.map((post) => (
 				<Link href={`/blog/${post.id}`} key={post.id}>
 					<ListItem $isDark={isDarkMode} $isPublished={!!!post.publishedAt} key={post.id}>
-						<Thumbnail src={post.thumbnailUrl || "/img/owl.svg"} alt={`Thumbnail of ${post.title}`} loading="lazy" />
+						<Thumbnail $isDark={isDarkMode} src={post.thumbnailUrl || "/img/owl.svg"} alt={`Thumbnail of ${post.title}`} loading="lazy" />
 						<Content $isDark={isDarkMode}>
 							<Title $isDark={isDarkMode}>{post.title}</Title>
 							<Summary $isDark={isDarkMode}>{post.summary}</Summary>
-							<Meta $isDark={isDarkMode}>Updated at: {new Date(post.updatedAt).toLocaleDateString()}</Meta>
+							<Meta $isDark={isDarkMode}>{formatDate(post.updatedAt)}</Meta>
 						</Content>
 					</ListItem>
 				</Link>

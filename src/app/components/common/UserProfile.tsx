@@ -5,6 +5,7 @@ import { useDispatch } from "react-redux";
 import styled from "styled-components";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { useEffect, useState } from "react";
+import { tone } from "@/app/styles/palette";
 
 
 interface StyledProps {
@@ -14,115 +15,93 @@ interface StyledProps {
 const ProfileWrapper = styled.div<StyledProps>`
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-bottom: 30px;
-  background-color: ${(props) => (props.$isDark ? "#333" : "#fff")};
-  border-radius: 10px;
-  padding: 20px 30px;
-  width: 80%; /* 프로필 박스 크기 조정 */
-  max-width: 1000px; /* 최대 크기 제한 */
-  margin: 0 auto; /* 가운데 정렬 */
+  width: 100%;
+  margin: 0 auto;
 `;
 
 const ProfileImageWrapper = styled.div`
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  gap: 24px;
   width: 100%;
 `;
 
-const ProfileImage = styled.img`
-  width: 120px;
-  height: 120px;
+const ProfileImage = styled.img<StyledProps>`
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
   object-fit: cover;
-  margin-right: 40px;
-  border: 3px solid #4caf50;
+  box-shadow: 0 0 0 1px ${(props) => tone(props.$isDark).border};
 `;
 
 const ProfileDetails = styled.div`
   display: flex;
   flex-direction: column;
+  gap: 6px;
 `;
 
 const ProfileName = styled.h2<StyledProps>`
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: ${(props) => (props.$isDark ? "#eee" : "#333")};
-  margin-bottom: 5px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: ${(props) => tone(props.$isDark).text};
 `;
 
-const ProfileStats = styled.div<StyledProps>`
-	padding-top: 5px;
-  display: flex;
-  gap: 15px;
-  font-size: 0.9rem;
-  color: ${(props) => (props.$isDark ? "#bbb" : "#666")};
-  margin-bottom: 10px;
+const ProfileBio = styled.p<StyledProps>`
+  margin: 0;
+  font-size: 14px;
+  color: ${(props) => tone(props.$isDark).sub};
 `;
 
-const TabContainer = styled.div`
+const TabContainer = styled.div<StyledProps>`
   display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
+  gap: 28px;
+  margin-top: 40px;
   width: 100%;
+  border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
 `;
 
 const TabButton = styled.button<{ $isActive: boolean, $isDark: boolean }>`
-  flex: 1;
-  text-align: center;
-  padding: 10px 0;
-  font-size: 1rem;
-  font-weight: ${(props) => (props.$isActive ? "bold" : "normal")};
-  color: ${(props) =>
-		props.$isActive
-			? (props.$isDark ? "#88c57f" : "#4caf50")
-			: (props.$isDark ? "#bbb" : "#666")};
+  position: relative;
+  padding: 0 0 12px;
+  font-size: 15px;
+  font-weight: ${(props) => (props.$isActive ? 600 : 500)};
+  color: ${(props) => props.$isActive ? tone(props.$isDark).text : tone(props.$isDark).muted};
   border: none;
-  border-bottom: ${(props) =>
-		props.$isActive ? "3px solid #4caf50" : "3px solid transparent"};
   background: none;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: color 0.15s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: ${(props) => props.$isActive ? tone(props.$isDark).text : "transparent"};
+  }
 
   &:hover {
-    color: ${(props) => (props.$isDark ? "#88c57f" : "#4caf50")};
+    color: ${(props) => tone(props.$isDark).text};
   }
 `;
 
 
 const ProfileLinks = styled.div`
   display: flex;
-  gap: 15px;
-  margin-top: 10px;
+  gap: 12px;
+  margin-top: 4px;
 `;
 
 const ProfileLink = styled.a<StyledProps>`
-  color: ${(props) => (props.$isDark ? "#bbb" : "#333")};
-  font-size: 1.5rem;
-  transition: color 0.3s ease;
+  display: flex;
+  color: ${(props) => tone(props.$isDark).muted};
+  transition: color 0.15s ease;
 
   &:hover {
-    color: ${(props) => (props.$isDark ? "#88c57f" : "#4caf50")};
-  }
-`;
-
-
-
-const TabContent = styled.div`
-  padding: 20px;
-  font-size: 1rem;
-  text-align: center;
-  width: 100%;
-  animation: fade-in 0.4s ease-in-out;
-
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+    color: ${(props) => tone(props.$isDark).text};
   }
 `;
 
@@ -136,35 +115,25 @@ export const UserProfile = () => {
     setIsDark(isDarkMode);
   }, [isDarkMode]);
 
-	function renderTabContent() {
-		if (renderTab === "글") return <div>사용자가 작성한 글 목록입니다.</div>;
-		if (renderTab === "시리즈") return <div>사용자가 작성한 시리즈 목록입니다.</div>;
-		if (renderTab === "소개") return <div>사용자에 대한 소개입니다.</div>;
-		return null;
-	}
-
 	return (
     <ProfileWrapper $isDark={isDark}>
       <ProfileImageWrapper>
-        <ProfileImage src="https://avatars.githubusercontent.com/u/19955904?v=4" alt="Profile" />
+        <ProfileImage $isDark={isDark} src="https://avatars.githubusercontent.com/u/19955904?v=4" alt="Profile" />
         <ProfileDetails>
           <ProfileName $isDark={isDark}>jinsujj</ProfileName>
-          <ProfileStats $isDark={isDark}>
-            <span>3 팔로워</span>
-            <span>0 팔로잉</span>
-          </ProfileStats>
+          <ProfileBio $isDark={isDark}>CTO가 되고픈 부엉이 블로그 입니다</ProfileBio>
           {/* 링크 아이콘 추가 */}
           <ProfileLinks>
 					<ProfileLink $isDark={isDark} href="https://github.com/jinsujj" target="_blank" rel="noopener noreferrer">
-						<FaGithub size={24} />
+						<FaGithub size={20} />
 					</ProfileLink>
 					<ProfileLink $isDark={isDark} href="https://www.linkedin.com/in/jinsu-jang-0b2269107/" target="_blank" rel="noopener noreferrer">
-						<FaLinkedin size={24} />
+						<FaLinkedin size={20} />
 					</ProfileLink>
 				</ProfileLinks>
         </ProfileDetails>
       </ProfileImageWrapper>
-      <TabContainer>
+      <TabContainer $isDark={isDark}>
         {["글", "시리즈", "소개"].map((tab) => (
           <TabButton
             key={tab}
@@ -176,7 +145,6 @@ export const UserProfile = () => {
           </TabButton>
         ))}
       </TabContainer>
-      <TabContent>{renderTabContent()}</TabContent>
     </ProfileWrapper>
   );
 };

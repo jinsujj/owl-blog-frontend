@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import palette from "../../styles/palette";
+import palette, { tone } from "../../styles/palette";
 import { FaTimes } from "react-icons/fa";
 import { useEffect, useState } from "react";
 import Image from 'next/image';
@@ -18,29 +18,22 @@ const ThumbnailWrapper = styled.div<StyledProps>`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background-color: ${(props) => props.$isDark ? palette.darkGray : palette.lightGray}; 
-  border: 1px solid ${(props) => (props.$isDark ? palette.gray : palette.darkGray)};
-  border-radius: 8px;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.3s, background-color 0.3s, border-color 0.3s;
-
-  &:hover {
-    box-shadow: 0px 6px 8px rgba(0, 0, 0, 0.15);
-  }
+  gap: 10px;
+  padding: 16px;
+  background-color: ${(props) => tone(props.$isDark).surface}; 
+  border: 1px dashed ${(props) => tone(props.$isDark).border};
+  border-radius: 12px;
 `;
 
 const ThumbnailPreview = styled.div<{ $maxwidth: string }>`
-	width: 90%;
+	width: 100%;
 	max-width: ${(props) => props.$maxwidth || '200px'};
-	margin-bottom: 10px;
 	img {
 		width: 100%;
 		height: auto;
+		aspect-ratio: 16 / 9;
 		border-radius: 8px;
 		object-fit: cover;
-		border: 1px solid ${palette.gray};
-		box-shadow: 0px 2px 5px hsla(0, 0%, 0%, 0.1);
 	}
 `;
 
@@ -48,13 +41,14 @@ const ThumbnailInputWrapper = styled.div`
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	gap: 6px;
 `;
 
 const RemoveThumbnailIcon = styled(FaTimes) <StyledProps>`
-  color: ${(props) => (props.$isDark ? palette.lightGray : palette.gray)};
-  font-size: 20px; 
+  color: ${(props) => tone(props.$isDark).muted};
+  font-size: 14px; 
   cursor: pointer;
-  transition: color 0.3s;
+  transition: color 0.15s;
 
   &:hover {
     color: ${(props) => props.$isDark ? palette.darkRed : palette.darkRed} }
@@ -65,25 +59,27 @@ const ThumbnailInput = styled.input`
 `;
 
 const ThumbnailLabel = styled.label<StyledProps>`
-	margin-right: 10px;
+	margin: 0;
 	cursor: pointer;
 	display: inline-block;
-	background-color: ${(props) => props.$isDark ? '#707070' : palette.gray}; 
-	color: ${(props) => (props.$isDark ? palette.lightGray : "white")}; 
-	padding: 8px 12px;
-	border-radius: 4px;
+	background-color: ${(props) => tone(props.$isDark).bg}; 
+	color: ${(props) => tone(props.$isDark).text}; 
+	border: 1px solid ${(props) => tone(props.$isDark).border};
+	padding: 6px 12px;
+	border-radius: 8px;
 	text-align: center;
-	font-size: 14px;
+	font-size: 13px;
+	font-weight: 500;
+	transition: background-color 0.15s;
 
 	&:hover {
-		background-color: ${(props) => props.$isDark ? palette.gray : palette.darkGray}; 
+		background-color: ${(props) => tone(props.$isDark).hover}; 
 	}
 `;
 
 const FileName = styled.span<StyledProps>`
-  font-size: 14px;
-	color: ${(props) => (props.$isDark ? palette.lightGray : palette.gray)};
-  margin-top: 5px; 
+  font-size: 12px;
+	color: ${(props) => tone(props.$isDark).muted};
   text-align: center;
 `;
 
@@ -187,7 +183,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ editorMaxWidth, imageUrl, 
 					onChange={handleThumbnailChange}
 				/>
 				<ThumbnailLabel $isDark={isDarkMode} htmlFor="thumbnail-input">
-					{thumbnail ? 'Change Thumbnail' : 'Upload Thumbnail'}
+					{thumbnail ? '썸네일 바꾸기' : '썸네일 올리기'}
 				</ThumbnailLabel>
 				{thumbnail && (
 					<RemoveThumbnailIcon $isDark={isDarkMode} onClick={openModal} />

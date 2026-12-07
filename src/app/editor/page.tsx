@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from "react";
-import palette from "../styles/palette";
+import palette, { tone } from "../styles/palette";
 import WidthSlider from "../components/common/WidthSlder";
 import styled from "styled-components";
 import { createBlog } from "../api/blogApi";
@@ -18,6 +18,7 @@ import { useEffect } from 'react';
 import { getTagsAll, TagOption } from "@/app/api/blogApi";
 import { NotAuthrizedPage } from "./NotAuthrizedPage";
 import { useAutoSave, DraftData } from '../hooks/useAutoSave';
+import { TagSelectWrapper, tagSelectStyles } from "../components/editor/tagSelectStyles";
 
 
 interface StyledProps {
@@ -27,8 +28,8 @@ interface StyledProps {
 const Container = styled.div<StyledProps>`
 	min-height: 100vh;
 	margin: 0 auto;
-	background-color: ${(props) => (props.$isDark ? "#333" : "#fff")};
-	color: ${(props) => (props.$isDark ? "#ddd" : "#333")};
+	background-color: ${(props) => tone(props.$isDark).bg};
+	color: ${(props) => tone(props.$isDark).text};
 
 	// tags priorities
 	.css-1nmdiq5-menu {
@@ -52,12 +53,9 @@ const SliderWrapper = styled.div`
 `;
 
 const TagsWrapper = styled.div<{ width: string }>`
-	display: columns;
-	align-items: center;
-	justify-content: center;
 	margin: 0 auto;
 	max-width: ${(props) => props.width};
-	padding-bottom: 10px;
+	padding: 48px 16px 28px;
 `;
 
 const Editor = dynamic(() => import("./Editor"), { ssr: false });
@@ -203,6 +201,7 @@ const EditorPage: React.FC = () => {
 			<SideBar/>
 			<TagsWrapper width={editorMaxWidth}>
 				<Title editorMaxWidth={editorMaxWidth} title={title} setTitle={setTitle} isReadOnly={isReadOnly} setIsReadOnly={setIsReadOnly} />
+				<TagSelectWrapper $isDark={isDarkMode}>
 				<CreatableSelect
 					isMulti
 					value={selectedTags}
@@ -211,46 +210,12 @@ const EditorPage: React.FC = () => {
 					options={availableTags}
 					getOptionValue={(option) => option.name} 
 					getOptionLabel={(option) => option.label}
-					placeholder="Select or create tags..."
+					placeholder="태그 추가"
 					isClearable
 					menuPortalTarget={typeof window !== 'undefined' ? document.body : null}
-					styles={{
-						control: (baseStyles) => ({
-							...baseStyles,
-							backgroundColor: isDarkMode ? "#333" : "#fff",
-							borderColor: isDarkMode ? "#555" : "#ccc",
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						menu: (baseStyles) => ({
-							...baseStyles,
-							backgroundColor: isDarkMode ? "#444" : "#fff",
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						option: (baseStyles, { isFocused }) => ({
-							...baseStyles,
-							backgroundColor: isFocused
-								? isDarkMode
-									? "#555"
-									: "#eee"
-								: isDarkMode
-									? "#444"
-									: "#fff",
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						singleValue: (baseStyles) => ({
-							...baseStyles,
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						multiValue: (baseStyles) => ({
-							...baseStyles,
-							backgroundColor: isDarkMode ? "#555" : "#eee",
-						}),
-						multiValueLabel: (baseStyles) => ({
-							...baseStyles,
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-					}}
+					styles={tagSelectStyles(isDarkMode)}
 				/>
+				</TagSelectWrapper>
 			</TagsWrapper>
 			<Editor initialData={editorData} editorMaxWidth={editorMaxWidth} onSave={handleSave} isReadOnly={isReadOnly} imageUrl={imageUrl} setImageUrl={setImageUrl} onEditorReady={setEditorReady} onEditorRef={setEditorRef} onTypingStateChange={setTypingState}/>
 			<SliderWrapper>

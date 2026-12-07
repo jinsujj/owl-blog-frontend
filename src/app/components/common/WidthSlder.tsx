@@ -7,18 +7,27 @@ interface WidthSliderProps {
 }
 
 const SliderContainer = styled.div`
-	font-size: 14px;
-  width: 250px;
+	font-size: 12px;
+  width: 220px;
   margin: 20px auto;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.08);
+  color: #8a8a93;
+  backdrop-filter: blur(8px);
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
 	z-index: inherit;
+
+  &:hover {
+    opacity: 1;
+  }
 `;
 
 const Label = styled.label`
-  font-weight: bold;
-  margin-bottom: 10px;
+  font-weight: 600;
+  margin-bottom: 4px;
   display: block;
 	user-select: none;
 	pointer-events: none;
@@ -49,7 +58,7 @@ const WidthSlider: React.FC<WidthSliderProps> = ({defaultWidth, onWidthChange}) 
 
 	return (
 		<SliderContainer>
-      <Label>Editor Width:</Label>
+      <Label>본문 폭</Label>
       <SliderWrapper>
         <Slider
           type="range"

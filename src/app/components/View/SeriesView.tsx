@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { HiTrash } from "react-icons/hi2";
 import styled from "styled-components";
 import ListView from "./ListView";
+import { tone } from "@/app/styles/palette";
 
 interface StyledProps {
 	$isDark: boolean;
@@ -16,20 +17,25 @@ const SeriesContainer = styled.div`
 `;
 
 const SeriesItem = styled.div<StyledProps>`
-  margin-bottom: 20px;
-	color: ${(props: StyledProps) => (props.$isDark ? "#333" : "#333")};
+  border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
+	color: ${(props: StyledProps) => tone(props.$isDark).text};
 `;
 
 const SeriesTitle = styled.h3<StyledProps>`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 20px 4px;
   cursor: pointer;
-  background-color: ${(props) => (props.$isDark ? "#2a2a2a" : "#f4f4f4")};
-  color: ${(props) => (props.$isDark ? "#ffffff" : "#333")};
-  padding: 10px;
-  border-radius: 5px;
-  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: ${(props) => tone(props.$isDark).text};
+  transition: color 0.15s ease;
 
   &:hover {
-    background-color: ${(props) => (props.$isDark ? "#3a3a3a" : "#e0e0e0")};
+    color: ${(props) => tone(props.$isDark).sub};
   }
 `;
 

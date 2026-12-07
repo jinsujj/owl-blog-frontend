@@ -20,6 +20,7 @@ import { authAction } from "./store/auth";
 import { OutputData } from "@editorjs/editorjs/types/data-formats/output-data";
 import dynamic from "next/dynamic";
 import SeriesView from "./components/View/SeriesView";
+import { tone } from "./styles/palette";
 
 interface StyledProps {
 	$isDark: boolean;
@@ -29,9 +30,9 @@ const PageContainer = styled.div<StyledProps>`
   padding: 0;
   margin: 0;
   min-height: 100vh;
-  font-family: Arial, sans-serif;
-  background-color: ${(props) => (props.$isDark ? "#333" : "#fff")};
-  color: ${(props) => (props.$isDark ? "#ddd" : "#333")};
+  background-color: ${(props) => tone(props.$isDark).bg};
+  color: ${(props) => tone(props.$isDark).text};
+  transition: background-color 0.2s ease;
 `;
 
 const HeaderWrapper = styled.header`
@@ -39,7 +40,6 @@ const HeaderWrapper = styled.header`
   top: 0;
   z-index: 10;
   width: 100%;
-  background-color: #fff;
 `;
 
 const LayoutWrapper = styled.main<{ width: string }>`
@@ -50,30 +50,32 @@ const LayoutWrapper = styled.main<{ width: string }>`
   max-width: ${(props) => props.width};
   width: 100%;
   margin: 0 auto;
-  padding: 20px;
+  padding: 40px 24px 80px;
 `;
 
 const ToggleWrapper = styled.div`
  	display: flex;
 	align-items: center;
 	justify-content: flex-end;
-	padding: 10px 40px;
+	width: 100%;
+	padding: 4px 0 0;
 `;
 
-const ToggleButton = styled.button`
+const ToggleButton = styled.button<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: 50%;
-  background-color: #f1f1f1;
-  color: #333;
+  border-radius: 8px;
+  background-color: transparent;
+  color: ${(props) => tone(props.$isDark).sub};
   cursor: pointer;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: #ddd;
+    background-color: ${(props) => tone(props.$isDark).hover};
   }
 `;
 
@@ -251,8 +253,8 @@ const HomePage = () => {
 					{renderTab === '글' && (
 						<>
 							<ToggleWrapper>
-								<ToggleButton onClick={() => setIsListView(!isListView)}>
-									{isListView ? <HiMiniSquares2X2 size={20} /> : <HiBars3 size={20} />}
+								<ToggleButton $isDark={isDarkMode} onClick={() => setIsListView(!isListView)} aria-label="보기 방식 바꾸기">
+									{isListView ? <HiMiniSquares2X2 size={18} /> : <HiBars3 size={18} />}
 								</ToggleButton>
 							</ToggleWrapper>
 							{isListView ? <ListView posts={filteredPosts} /> : <CardList posts={filteredPosts} />}
@@ -265,9 +267,11 @@ const HomePage = () => {
 						</>
 					)}
 				</LayoutWrapper>
-				<SliderWrapper>
-					<WidthSlider defaultWidth={980} onWidthChange={handleWidthChage} />
-				</SliderWrapper>
+				{isLogged && (
+					<SliderWrapper>
+						<WidthSlider defaultWidth={980} onWidthChange={handleWidthChage} />
+					</SliderWrapper>
+				)}
 			</Suspense>
 		</PageContainer>
 	);

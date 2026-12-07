@@ -16,12 +16,13 @@ const fadeIn = keyframes`
 
 export const CardListContainer = styled.ul`
 	animation: ${fadeIn} 0.3s ease-in-out;
-  display: flex;
-  flex-wrap: wrap;
-	justify-content: center;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 40px 24px;
+  width: 100%;
+  list-style: none;
   padding: 0;
-  margin: 20px 0;
+  margin: 16px 0 0;
 `;
 
 interface CardListProps {

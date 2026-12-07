@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { HiBars3 } from "react-icons/hi2";
 import { commonAction } from "@/app/store/common";
 import { useDispatch } from "react-redux";
+import { tone } from "@/app/styles/palette";
 
 interface SideBarStyledProps {
 	$isDark: boolean;
@@ -22,12 +23,14 @@ const SideBarContainer = styled.div<SideBarStyledProps>`
 	left: ${(props) => (props.$isSidebarOpen ? "0" : "-240px")};
 	width: 230px;
 	height: 100%; 
-	background-color: ${(props) => (props.$isDark ? "#444" : "#f9f9f9")};
-	border-right: 1px solid ${(props) => (props.$isDark ? "#555" : "#ddd")};
+	background-color: ${(props) => tone(props.$isDark).bg};
+	border-right: 1px solid ${(props) => tone(props.$isDark).border};
 	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: ${(props) => tone(props.$isDark).border} transparent;
 	transition: left 0.3s ease;
 	z-index: 5;
-	padding: 20px;
+	padding: 20px 16px;
 	align-items: center;
 	justify-content: center;
 `;

@@ -3,6 +3,7 @@
 import { useSelector } from '@/app/store';
 import React from 'react';
 import styled from 'styled-components';
+import { tone } from '@/app/styles/palette';
 
 interface StyledProps {
 	$isDark: boolean;
@@ -13,9 +14,9 @@ const Container = styled.div<StyledProps>`
   align-items: center;
   justify-content: center;
   height: 100vh;
-  font-size: 1.5rem;
-  color: ${(props) => (props.$isDark ? "#eee" : "#333")};
-  background-color: ${(props) => (props.$isDark ? "#444" : "#f8f9fa")};
+  font-size: 16px;
+  color: ${(props) => tone(props.$isDark).sub};
+  background-color: ${(props) => tone(props.$isDark).bg};
   text-align: center;
 `;
 

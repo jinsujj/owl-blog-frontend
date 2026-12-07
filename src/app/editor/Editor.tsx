@@ -13,7 +13,7 @@ import { uploadThumbnail } from '@/app/api/thumbnailApi';
 import Button from '@/app/components/common/Button';
 import { Thumbnail } from '@/app/components/editor/Thumbnail';
 import ConfirmModal from '@/app/components/modal/ConfirmModal';
-import palette from '@/app/styles/palette';
+import palette, { tone } from '@/app/styles/palette';
 
 interface EditorContainerProps {
 	$isReadOnly: boolean;
@@ -140,17 +140,82 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		background: linear-gradient(transparent 58%, ${(props) => (props.$isDark ? "rgba(245, 158, 11, 0.45)" : "rgba(255, 212, 0, 0.5)")} 58%);
 	}
 
-	${(props) => props.$isReadOnly && `
-		h2.ce-header {
-			margin-top: 1.4em;
-			padding-bottom: 0.3em;
-			border-bottom: 1px solid ${props.$isDark ? "#333" : "#eaeaea"};
-		}
+	.codex-editor--narrow .codex-editor__redactor {
+		margin-right: 0;
+	}
 
-		h3.ce-header {
-			margin-top: 1em;
-		}
-	`}
+	.ce-paragraph,
+	.cdx-list {
+		font-size: 17px;
+		line-height: 1.85;
+		color: ${(props) => (props.$isDark ? "#d4d4d8" : "#27272a")};
+	}
+
+	.ce-paragraph[data-placeholder]:empty::before,
+	.ce-header[data-placeholder]:empty::before {
+		color: ${(props) => tone(props.$isDark).muted};
+	}
+
+	h2.ce-header {
+		margin-top: 1.8em;
+		padding-bottom: 0.35em;
+		font-size: 26px;
+		font-weight: 700;
+		line-height: 1.4;
+		letter-spacing: -0.02em;
+		border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
+	}
+
+	h3.ce-header {
+		margin-top: 1.2em;
+		font-size: 21px;
+		font-weight: 600;
+		line-height: 1.45;
+		letter-spacing: -0.02em;
+	}
+
+	/* Editor.js 도구 막대·메뉴 */
+	.ce-toolbar__plus,
+	.ce-toolbar__settings-btn {
+		border-radius: 6px;
+	}
+
+	.ce-toolbar__plus:hover,
+	.ce-toolbar__settings-btn:hover {
+		background-color: ${(props) => tone(props.$isDark).hover};
+	}
+
+	.ce-popover {
+		--border-radius: 10px;
+		--color-border: ${(props) => tone(props.$isDark).border};
+		--color-shadow: ${(props) => (props.$isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(24, 24, 27, 0.14)")};
+		--color-background: ${(props) => (props.$isDark ? tone(props.$isDark).surface : "#ffffff")};
+		--color-text-primary: ${(props) => tone(props.$isDark).text};
+		--color-text-secondary: ${(props) => tone(props.$isDark).muted};
+		--color-border-icon: ${(props) => tone(props.$isDark).border};
+		--color-background-item-hover: ${(props) => tone(props.$isDark).hover};
+		--color-background-item-focus: ${(props) => tone(props.$isDark).hover};
+		--color-shadow-item-focus: transparent;
+	}
+
+	.ce-popover__container {
+		border: 1px solid var(--color-border);
+	}
+
+	.ce-popover-item__icon {
+		background: ${(props) => (props.$isDark ? tone(props.$isDark).hover : "#ffffff")};
+	}
+
+	.ce-block--selected .ce-block__content {
+		background: ${(props) => (props.$isDark ? "rgba(56, 138, 229, 0.18)" : "#eaf3ff")};
+		border-radius: 4px;
+	}
+
+	.cdx-input {
+		border-color: ${(props) => tone(props.$isDark).border};
+		border-radius: 8px;
+		box-shadow: none;
+	}
 
 	.embed-tool__caption {
 		display: flex;
@@ -335,21 +400,27 @@ const EditorContainer = styled.div<EditorContainerProps>`
 `;
 
 const StyledEditor = styled.div`
-  border-top: 1px solid #ccc;
-  border-bottom: 1px solid #ccc;
   width: 100%;
-  box-shadow: 0px 1px 1px rgba(0, 0, 0, 0.1);
 `;
 
-const BlogActionWrapper = styled.div`
-  display: flex;
+const BlogActionWrapper = styled.div<{ $isDark: boolean, $isReadOnly: boolean }>`
+  display: ${(props) => (props.$isReadOnly ? "none" : "flex")};
   justify-content: space-between;
+  align-items: flex-start;
   gap: 20px;
-  margin-top: 20px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid ${(props) => tone(props.$isDark).border};
+
 `;
 
 const ButtonWrapper = styled.div`
   display: flex;
+  gap: 8px;
+
+  button {
+    margin: 0;
+  }
 `;
 
 interface EditorProps {
@@ -583,16 +654,16 @@ const Editor: React.FC<EditorProps> = ({
       <ModalPortal>
         <ConfirmModal message={modalMessage} onClose={closeModal} onCancel={() => {}} onConfirm={onConfirmPublish} />
       </ModalPortal>
-      <BlogActionWrapper>
+      <BlogActionWrapper $isDark={isDarkMode} $isReadOnly={isReadOnly}>
         {!isReadOnly && <Thumbnail editorMaxWidth={editorMaxWidth} imageUrl={imageUrl} setImageUrl={setImageUrl} onUploadingChange={setIsThumbnailUploading} />}
         <ButtonWrapper>
           {!isReadOnly && (
-            <Button onClick={() => { if (isThumbnailUploading) return; setTimeout(() => {editorRef.current?.save().then(onSave); }, 50); }} color={isThumbnailUploading ? palette.gray : palette.blue} width="100px">
-				{isThumbnailUploading ? '업로드 중…' : 'Save'}
+            <Button onClick={() => { if (isThumbnailUploading) return; setTimeout(() => {editorRef.current?.save().then(onSave); }, 50); }} color={isThumbnailUploading ? palette.gray : (isDarkMode ? "#3f3f46" : "#18181b")} width="88px">
+				{isThumbnailUploading ? '업로드 중…' : '저장'}
 			</Button>
           )}
-          {!isReadOnly && !isPublished && <Button onClick={handlePublish} color={palette.green} width="100px">Publish</Button>}
-          {!isReadOnly && isPublished && <Button onClick={handleUnPublish} color={palette.darkRed} width="100px">unPublish</Button>}
+          {!isReadOnly && !isPublished && <Button onClick={handlePublish} color={palette.green} width="88px">게시</Button>}
+          {!isReadOnly && isPublished && <Button onClick={handleUnPublish} color={palette.red} variant="outlined" width="100px">게시 취소</Button>}
         </ButtonWrapper>
       </BlogActionWrapper>
     </EditorContainer>

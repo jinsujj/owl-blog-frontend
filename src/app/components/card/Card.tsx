@@ -4,6 +4,7 @@ import { PostSummary } from "@/app/api/blogApi";
 import { useSelector } from "@/app/store";
 import Link from "next/link";
 import Image from "next/image";
+import { tone } from "@/app/styles/palette";
 
 interface StyledProps {
 	$isDark: boolean;
@@ -11,91 +12,76 @@ interface StyledProps {
 }
 
 const Container = styled.li<StyledProps>`
-	background: ${(props) =>
-		props.$isPublished
-			? props.$isDark
-				? "#666"
-				: "#F5F5F5" :
-			props.$isDark
-				? "#444"
-				: "#FAFAFA"};
-	border: ${(props) =>
-		props.$isPublished
-			? props.$isDark
-				? "1px dashed #666"
-				: "1px dashed #bbb"
-			: props.$isDark
-				? "1px solid #555"
-				: "1px solid #ddd"
-	};
-	border-radius: 10px;
-	overflow: hidden;
-	width: 290px;
-	box-shadow: ${(props) =>
-		props.$isPublished
-			? props.$isDark
-				? "0 2px 5px rgba(0, 0, 0, 0.2)"
-				: "0 2px 5px rgba(0, 0, 0, 0.05)"
-			: props.$isDark
-				? "0 2px 5px rgba(0, 0, 0, 0.4)"
-				: "0 2px 5px rgba(0, 0, 0, 0.1)"
-	};
-	opacity: ${(props) => (props.$isPublished ? "0.6" : "1")};
-	transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-
-	&:hover {
-		transform: translateY(-5px);
-		box-shadow: ${(props) =>
-		props.$isPublished
-			? props.$isDark
-				? "0 4px 10px rgba(0, 0, 0, 0.4)"
-				: "0 4px 10px rgba(0, 0, 0, 0.1)" :
-			props.$isDark
-				? "0 4px 10px rgba(0, 0, 0, 0.6)"
-				: "0 4px 10px rgba(0, 0, 0, 0.2)"
-	};
-	}
+	min-width: 0;
+	opacity: ${(props) => (props.$isPublished ? "0.5" : "1")};
+	transition: opacity 0.2s ease;
 
 	a {
 		text-decoration: none;
 		color: inherit;
 		display: block;
 	}
+
+	img {
+		transition: transform 0.4s ease;
+	}
+
+	&:hover img {
+		transform: scale(1.03);
+	}
 `;
 
 
-export const Thumbnail = styled.div`
+export const Thumbnail = styled.div<StyledProps>`
   position: relative;
   width: 100%;
-  height: 150px; 
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #ccc; 
+  border-radius: 12px;
+  background: ${(props) => tone(props.$isDark).surface};
+  box-shadow: inset 0 0 0 1px ${(props) => tone(props.$isDark).border};
 `;
 
 export const CardContent = styled.div`
-  padding: 15px;
+  padding: 14px 2px 0;
 `;
 
 
 export const CardTitle = styled.h3<StyledProps>`
-  font-size: 1.2rem;
-  margin-bottom: 10px;
-  color: ${(props) => (props.$isDark ? "#eee" : "#333")};
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  color: ${(props) => tone(props.$isDark).text};
 `;
 
 export const CardSummary = styled.p<StyledProps>`
-  font-size: 0.95rem;
-  margin-bottom: 10px;
-	-webkit-line-clamp: 5; 
-	text-overflow: ellipsis;
-	word-wrap: break-word;
-  color: ${(props) => (props.$isDark ? "#aaa" : "999")};
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: ${(props) => tone(props.$isDark).sub};
 `;
 
 export const CardDate = styled.time<StyledProps>`
-  font-size: 0.85rem;
-  color: ${(props) => (props.$isDark ? "#aaa" : "#999")};
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: ${(props) => tone(props.$isDark).muted};
 `;
+
+export const formatDate = (value: string) => {
+	const date = new Date(value);
+	const pad = (n: number) => String(n).padStart(2, "0");
+	return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`;
+};
 
 
 interface CardProps {
@@ -107,7 +93,7 @@ const Card = ({ post }: CardProps) => {
 	return (
 		<Container $isDark={isDarkMode} $isPublished={!!!post.publishedAt}>
 			<Link href={`/blog/${post.id}`}>
-				<Thumbnail>
+				<Thumbnail $isDark={isDarkMode}>
 					<Image
 						src={post.thumbnailUrl || "/img/owl.svg"}
 						alt={`Thumbnail of ${post.title}`}
@@ -120,10 +106,10 @@ const Card = ({ post }: CardProps) => {
 				<CardContent>
 					<CardTitle $isDark={isDarkMode}>{post.title}</CardTitle>
 					<CardSummary $isDark={isDarkMode}>
-						{post.summary?.length > 120 ? `${post.summary.slice(0, 130)}...` : post.summary}
+						{post.summary}
 					</CardSummary>
 					<CardDate $isDark={isDarkMode} dateTime={post.updatedAt}>
-						Updated: {new Date(post.updatedAt).toLocaleDateString()}
+						{formatDate(post.updatedAt)}
 					</CardDate>
 				</CardContent>
 			</Link>

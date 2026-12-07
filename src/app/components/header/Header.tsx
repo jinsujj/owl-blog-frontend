@@ -1,13 +1,13 @@
 "use client";
 
 import { setDarkMode, useSelector } from "@/app/store";
-import palette from "@/app/styles/palette";
-import styled, { css } from "styled-components";
+import palette, { tone } from "@/app/styles/palette";
+import styled from "styled-components";
 import Link from "next/link";
 import HeaderProfile from "./HeaderProfile";
 import { useDispatch } from "react-redux";
 import { RiKakaoTalkFill } from "react-icons/ri";
-import { HiOutlineMoon, HiOutlineSun, HiOutlineBell, HiBars2, HiBars3 } from "react-icons/hi2";
+import { HiOutlineMoon, HiOutlineSun, HiBars2, HiBars3 } from "react-icons/hi2";
 import { commonAction } from "@/app/store/common";
 import { requestKakaoLogin } from "@/app/api/loginApi";
 
@@ -16,19 +16,14 @@ interface StyledProps {
 }
 
 const Container = styled.div<StyledProps>`
-  ${(props) =>
-    props.$isDark &&
-    css`
-      background-color: ${palette.dark};
-      a {
-        color: ${palette.gray};
-      }
-    `}
-
-  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.15);
+  background-color: ${(props) => tone(props.$isDark).bg};
+  border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
   position: relative;
   z-index: 10;
+
+  a {
+    text-decoration: none;
+  }
 `;
 
 const Inner = styled.div`
@@ -36,8 +31,9 @@ const Inner = styled.div`
 	align-items: center;
 	justify-content: space-between; /* 영역을 3개로 나누기 위해 사용 */
 	max-width: 1400px;
+	height: 60px;
 	margin: 0 auto;
-	padding: 5px 20px;
+	padding: 0 20px;
 	box-sizing: border-box;
 
 	@media only screen and (max-width: 768px) {
@@ -50,18 +46,22 @@ const Left = styled.div`
 	gap: 10px;
 `;
 
-const SidebarToggleIcon = styled.button`
+const SidebarToggleIcon = styled.button<StyledProps>`
+  width: 36px;
+  height: 36px;
   background: none;
   border: none;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 1.5rem;
-  color: inherit;
+  font-size: 1.25rem;
+  color: ${(props) => tone(props.$isDark).sub};
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    opacity: 0.8;
+    background-color: ${(props) => tone(props.$isDark).hover};
   }
 `;
 
@@ -77,23 +77,23 @@ const Center = styled.div<StyledProps>`
 
 		.logo-icon {
 			background: url("../img/owl.svg") no-repeat center/contain;
-			width: 36px;
-			height: 36px;
+			width: 28px;
+			height: 28px;
 		}
 
 		.logo-text {
-			font-size: 20px;
-			font-weight: bold;
-			color: ${(props) => (props.$isDark ? "#fff" : "#333")};
+			font-size: 18px;
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			color: ${(props) => tone(props.$isDark).text};
 		}
 	}
 `;
 
 const Right = styled.div<StyledProps>`
-	padding-right: 20px;
 	display: flex;
 	align-items: center;
-	gap: 8px; /* 버튼 간 간격 */
+	gap: 4px; /* 버튼 간 간격 */
 
 	.home-button {
 		display: flex;
@@ -122,31 +122,19 @@ const IconButton = styled.button<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border: none;
-  border-radius: 50%;
-  background-color: ${(props) =>
-    props.$isDark ? "#1e1e1e" : "#f9f9f9"}; 
-  color: ${(props) => (props.$isDark ? "#fff" : "#333")};
+  border-radius: 8px;
+  background-color: transparent;
+  color: ${(props) => tone(props.$isDark).sub};
   cursor: pointer;
-
-  transition: background-color 0.3s ease, transform 0.2s ease; 
+  transition: background-color 0.15s ease, color 0.15s ease;
 
   &:hover {
-    background-color: ${(props) =>
-      props.$isDark ? "#2a2a2a" : "#eaeaea"};
-    transform: scale(1.05); 
+    background-color: ${(props) => tone(props.$isDark).hover};
+    color: ${(props) => tone(props.$isDark).text};
   }
-
-  &:active {
-    transform: scale(0.95); 
-  }
-
-  box-shadow: ${(props) =>
-    props.$isDark
-      ? "0px 2px 4px rgba(0, 0, 0, 0.5)" 
-      : "0px 2px 4px rgba(0, 0, 0, 0.1)"};
 `;
 
 
@@ -158,10 +146,6 @@ const Header = () => {
 
 	const changeDarkMode = () => {
 			dispatch(setDarkMode(!isDarkMode));
-	};
-
-	const handleBellClick = () => {
-		alert("알림 버튼 클릭!");
 	};
 
   const setToggle = (toggle: boolean) => {
@@ -176,7 +160,7 @@ const Header = () => {
     <Container $isDark={isDarkMode}>
       <Inner>
         <Left>
-          <SidebarToggleIcon onClick={() => setToggle(toggle)}>
+          <SidebarToggleIcon $isDark={isDarkMode} onClick={() => setToggle(toggle)} aria-label="사이드바 열고 닫기">
             {toggle ? <HiBars2 /> : <HiBars3 />}
           </SidebarToggleIcon>
         </Left>
@@ -189,12 +173,9 @@ const Header = () => {
         </Link>
         </Center>
         <Right $isDark={isDarkMode}>
-				<IconButton $isDark={isDarkMode} onClick={changeDarkMode}>
-          {isDarkMode ? <HiOutlineSun size={20} /> : <HiOutlineMoon size={20} />}
+				<IconButton $isDark={isDarkMode} onClick={changeDarkMode} aria-label="다크 모드 바꾸기">
+          {isDarkMode ? <HiOutlineSun size={19} /> : <HiOutlineMoon size={19} />}
         </IconButton>
-				<IconButton $isDark={isDarkMode} onClick={handleBellClick}>
-					<HiOutlineBell size={20} />
-				</IconButton>
 				{!isLogged && 
 					<IconButton $isDark={isDarkMode} onClick={handleKakaoLogin} >
 						<RiKakaoTalkFill size={23}/>

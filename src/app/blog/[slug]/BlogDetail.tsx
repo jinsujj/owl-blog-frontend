@@ -16,7 +16,9 @@ import { useDispatch } from "react-redux";
 import { ActionMeta, MultiValue } from "react-select";
 import styled from "styled-components";
 import { useRouter } from "next/navigation";
-import palette from "@/app/styles/palette";
+import palette, { tone } from "@/app/styles/palette";
+import { formatDate } from "@/app/components/card/Card";
+import { TagSelectWrapper, tagSelectStyles } from "@/app/components/editor/tagSelectStyles";
 import MessageModal from "@/app/components/modal/MessageModal";
 import useUtterances from "@/app/hooks/useUtterances";
 import { authAction } from "@/app/store/auth";
@@ -31,8 +33,9 @@ interface StyledProps {
 const Container = styled.div<StyledProps>`
 	min-height: 100vh;
 	margin: 0 auto;
-	background-color: ${(props) => (props.$isDark ? "#333" : "#fff")};
-	color: ${(props) => (props.$isDark ? "#ddd" : "#333")};
+	padding-bottom: 80px;
+	background-color: ${(props) => tone(props.$isDark).bg};
+	color: ${(props) => tone(props.$isDark).text};
 
 	.css-1nmdiq5-menu { 
   		z-index: 100 !important; // tags priorities
@@ -55,16 +58,40 @@ const SliderWrapper = styled.div`
 `;
 
 const TagsWrapper = styled.div<{ width: string }>`
-	display: columns;
-	align-items: center;
-	justify-content: center;
 	margin: 0 auto;
 	max-width: ${(props) => props.width};
-	padding-bottom: 10px;
+	padding: 48px 16px 28px;
 `;
 
-const Utterances = styled.div`
-	margin-top: 20px;
+const PostMeta = styled.div<StyledProps>`
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding-bottom: 28px;
+	border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
+	font-size: 14px;
+	color: ${(props) => tone(props.$isDark).muted};
+
+	time {
+		margin-right: 6px;
+		font-variant-numeric: tabular-nums;
+	}
+`;
+
+const TagChip = styled.span<StyledProps>`
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 500;
+	color: ${(props) => tone(props.$isDark).sub};
+	background-color: ${(props) => tone(props.$isDark).surface};
+`;
+
+const Utterances = styled.div<{ width: string }>`
+	max-width: ${(props) => props.width};
+	margin: 56px auto 0;
+	padding: 0 16px;
 `;
 
 const CreatableSelect = dynamic(() => import('react-select/creatable'), { ssr: false }) as typeof import('react-select/creatable').default;
@@ -343,6 +370,15 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 			<SideBar />
 			<TagsWrapper width={editorMaxWidth}>
 				<Title editorMaxWidth={editorMaxWidth} title={title} setTitle={setTitle} isReadOnly={isReadOnly} setIsReadOnly={setIsReadOnly} onAISummary={handleAISummaryClick} />
+				{isReadOnly ? (
+					<PostMeta $isDark={isDarkMode}>
+						<time dateTime={post.updatedAt}>{formatDate(post.updatedAt)}</time>
+						{selectedTags?.map((tag) => (
+							<TagChip key={tag.name} $isDark={isDarkMode}>{tag.label || tag.name}</TagChip>
+						))}
+					</PostMeta>
+				) : (
+				<TagSelectWrapper $isDark={isDarkMode}>
 				<CreatableSelect
 					isMulti
 					isDisabled={isReadOnly}
@@ -352,51 +388,13 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 					options={availableTags}
 					getOptionValue={(option) => option.name}
 					getOptionLabel={(option) => option.label}
-					placeholder="Select or create tags..."
+					placeholder="태그 추가"
 					isClearable
 					menuPortalTarget={typeof window !== 'undefined' ? document.body : null}
-					styles={{
-						control: (baseStyles) => ({
-							...baseStyles,
-							backgroundColor: isDarkMode ? "#333" : "#fff",
-							borderColor: isDarkMode ? "#555" : "#ccc",
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						menu: (baseStyles) => ({
-							...baseStyles,
-							backgroundColor: isDarkMode ? "#444" : "#fff",
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						option: (baseStyles, { isFocused }) => ({
-							...baseStyles,
-							backgroundColor: isFocused
-								? isDarkMode
-									? "#555"
-									: "#eee"
-								: isDarkMode
-									? "#444"
-									: "#fff",
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						singleValue: (baseStyles) => ({
-							...baseStyles,
-							color: isDarkMode ? "#ddd" : "#333",
-						}),
-						multiValue: (baseStyles) => ({
-							...baseStyles,
-							backgroundColor: isDarkMode ? "#555" : "#eee",
-						}),
-						multiValueLabel: (baseStyles) => ({
-							...baseStyles,
-							color: isDarkMode ? "#ddd" : "#333",
-							paddingRight: isReadOnly ? "8px" : "1pxC",
-						}),
-						multiValueRemove: (baseStyles) => ({
-							...baseStyles,
-							display: isReadOnly ? "none" : "flex",
-						})
-					}}
+					styles={tagSelectStyles(isDarkMode)}
 				/>
+				</TagSelectWrapper>
+				)}
 			</TagsWrapper>
 			<Editor 
 				initialData={editorData} 
@@ -409,10 +407,12 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 				onEditorRef={setEditorRef}
 				onTypingStateChange={setTypingState}
 			/>
-			<Utterances id={post.id.toString()} />
-			<SliderWrapper>
-				<WidthSlider defaultWidth={650} onWidthChange={handleWidthChage} />
-			</SliderWrapper>
+			<Utterances id={post.id.toString()} width={editorMaxWidth} />
+			{isLogged && (
+				<SliderWrapper>
+					<WidthSlider defaultWidth={650} onWidthChange={handleWidthChage} />
+				</SliderWrapper>
+			)}
 		</Container>
 	);
 };

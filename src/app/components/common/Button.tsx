@@ -10,10 +10,10 @@ interface StyledProps {
 
 const Container = styled.button<StyledProps>`
   width: ${(props) => props.width};
-  height: 40px;
+  height: 38px;
   margin: 10px 5px;
-  padding: 0 15px;
-  border-radius: 4px;
+  padding: 0 14px;
+  border-radius: 8px;
   box-sizing: border-box;
 
   display: flex;
@@ -21,10 +21,10 @@ const Container = styled.button<StyledProps>`
   align-items: center;
   text-align: center;
 
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
   ${(props) =>
     props.$variant === "default" &&
@@ -34,8 +34,7 @@ const Container = styled.button<StyledProps>`
       border: none;
 
       &:hover {
-        background: ${palette.blueHover};
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        opacity: 0.85;
       }
     `}
 

@@ -4,6 +4,7 @@ import { getTodayVisitorCount, getTotalVisitorCount } from "@/app/api/historyApi
 import { useSelector } from "@/app/store";
 import { useEffect, useState } from "react";
 import styled from "styled-components";
+import { tone } from "@/app/styles/palette";
 
 interface StyledProps {
 	$isDark: boolean;
@@ -12,25 +13,23 @@ interface StyledProps {
 const VisitorWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
 `;
 
 const VisitorInfo = styled.div<StyledProps>`
-  width: 80%;
-  padding: 10px 0px;
-  border-radius: 10px;
-  background-color: ${(props) => (props.$isDark ? "#555" : "#f1f1f1")};
-  color: ${(props) => (props.$isDark ? "#fff": "#333")};
-  font-size: 14px;
-  text-align: center;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  gap: 14px;
+  padding: 14px 10px 0;
+  border-top: 1px solid ${(props) => tone(props.$isDark).border};
+  color: ${(props) => tone(props.$isDark).muted};
+  font-size: 12px;
 `;
 
 
-const VisitNumber = styled.div<StyledProps>`
-  font-size: 14px;
-  color : ${(props) => (props.$isDark ? "#ffcc00" : "#007bff")};
+const VisitNumber = styled.span<StyledProps>`
+  margin-left: 4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color : ${(props) => tone(props.$isDark).sub};
 `;
 
 
@@ -59,8 +58,8 @@ export const VisitorBox = () => {
 	return (
 		<VisitorWrapper>
 			<VisitorInfo $isDark={isDark}>
-				Total <VisitNumber $isDark={isDark}>{totalCnt.toLocaleString()}</VisitNumber>
-				Today <VisitNumber $isDark={isDark}>{todayCnt.toLocaleString()}</VisitNumber>
+				<span>Today<VisitNumber $isDark={isDark}>{todayCnt.toLocaleString()}</VisitNumber></span>
+				<span>Total<VisitNumber $isDark={isDark}>{totalCnt.toLocaleString()}</VisitNumber></span>
 			</VisitorInfo>
 		</VisitorWrapper>
 	)

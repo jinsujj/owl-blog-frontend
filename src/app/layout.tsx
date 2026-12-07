@@ -33,6 +33,10 @@ function Links() {
 				href="https://fonts.googleapis.com/css?family=Nanum+Gothic+Coding:400|Nanum+Gothic:400|Montserrat:wght@300;500;600&display=swap"
 				rel="stylesheet"
 			/>
+			<link
+				href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+				rel="stylesheet"
+			/>
 			{/* favIcon */}
 			<link rel="shortcut icon" type="image/x-icon" href="/img/owl.svg" />
 			<link rel="icon" href="/img/owl.svg" />

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { HiSearch } from "react-icons/hi";
 import { useDispatch } from "react-redux";
 import styled from "styled-components";
+import { tone } from "@/app/styles/palette";
 
 interface StyledProps {
 	$isDark: boolean;
@@ -21,30 +22,34 @@ const SearchWrapper = styled.div`
 
 const SearchIcon = styled(HiSearch)`
   position: absolute;
-  left: 10px;
-  top:110px;
-  transform: translateY(-150%);
-  color: #ccc;
-  font-size: 20px;
+  left: 12px;
+  top: 81px;
+  color: #a1a1aa;
+  font-size: 16px;
+  pointer-events: none;
 `;
 
 const SearchInput = styled.input<StyledProps>`
   width: 100%;
   height: 38px;
-  margin-top:10px;
-  margin-bottom: 20px;
-  padding: 0 10px 0 40px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  font-size:14px;
-  color: ${(props) => (props.$isDark ? "#eee" : "#333")};
-  background-color: ${(props) => (props.$isDark ? "#444" : "fff")};
-  transition: background-color 0.3s, border-color 0.3s;
+  margin-top: 10px;
+  margin-bottom: 24px;
+  padding: 0 12px 0 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  color: ${(props) => tone(props.$isDark).text};
+  background-color: ${(props) => tone(props.$isDark).surface};
+  transition: background-color 0.15s, border-color 0.15s;
 
-  &:foucs {
+  &::placeholder {
+    color: ${(props) => tone(props.$isDark).muted};
+  }
+
+  &:focus {
     outline: none;
-    border-color: #007bff;
-    background-color: ${(props) => (props.$isDark ? "#555" : "#f1f1f1")};
+    border-color: ${(props) => tone(props.$isDark).border};
+    background-color: ${(props) => tone(props.$isDark).bg};
   }
 `;
 
@@ -71,7 +76,7 @@ export const SearchBox = () => {
 			<SearchIcon/>
 			<SearchInput
 				$isDark={isDark}
-				placeholder="검색어를 입력하세요"
+				placeholder="검색"
 				value={searchQuery}
 				onChange={(e) => setSearchQuery(e.target.value)}
 				/>

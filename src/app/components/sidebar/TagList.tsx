@@ -3,7 +3,7 @@
 import { PostSummary } from "@/app/api/blogApi";
 import { useSelector } from "@/app/store";
 import { commonAction } from "@/app/store/common";
-import palette from "@/app/styles/palette";
+import { tone } from "@/app/styles/palette";
 import { useDispatch } from "react-redux";
 import styled from "styled-components";
 import { useRouter } from "next/navigation";
@@ -15,49 +15,47 @@ interface StyledProps {
 const TagWrapper = styled.div`
 	display: flex;
 	flex-direction: column;
-	align-items: center;
+	margin-bottom: 24px;
 `;
-
-const Divider = styled.div<StyledProps>`
-	align-self: center;
-	display: flex;
-  width: 80%;
-  height: 1px;
-  background-color: ${(props) => (props.$isDark ? "#555" : "#ddd")};
-`;
-
 
 const TagListContainer = styled.ul`
 	list-style: none;
-	padding: 10px 0px;
+	margin: 0;
+	padding: 0;
 `;
 
-const H3 = styled.h3`
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 22px;
+const H3 = styled.h3<StyledProps>`
+	margin: 0 0 8px;
+	padding: 0 10px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: ${(props) => tone(props.$isDark).muted};
 `;
 
 const TagItem = styled.li<StyledProps>`
-  margin-bottom: 12px;
-  font-size: 16px;
-  font-weight: 500;
-  color: ${(props) => (props.$isDark ? "#fff" : "#333")};
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: ${(props) => tone(props.$isDark).sub};
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 
   &:hover {
-    color: ${(props) => (props.$isDark ? "#ffcc00" : "#007bff")};
-    text-decoration: underline;
-    cursor: pointer;
-  };
+    background-color: ${(props) => tone(props.$isDark).hover};
+    color: ${(props) => tone(props.$isDark).text};
+  }
 
   span {
-    color: ${palette.green};
-    margin-left: 5px;
-  };
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: ${(props) => tone(props.$isDark).muted};
+  }
 `;
 
 
@@ -88,12 +86,11 @@ export const TagList = ({ posts }: TagListProps) => {
 
 	return (
 		<TagWrapper>
-			<H3>Tag List</H3>
-			<Divider $isDark={isDarkMode} />
+			<H3 $isDark={isDarkMode}>Tags</H3>
 			<TagListContainer>
 				{allTags.map((tag, index) => (
 					<TagItem key={index} $isDark={isDarkMode} onClick={() => handleClick(tag)}>
-						{tag} <span>({tagCounts[tag]})</span>
+						{tag} <span>{tagCounts[tag]}</span>
 					</TagItem>
 				))}
 			</TagListContainer>
