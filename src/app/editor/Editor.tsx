@@ -5,6 +5,8 @@ import type EditorJS from '@editorjs/editorjs';
 import type { OutputData, BlockToolConstructable } from '@editorjs/editorjs';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/atom-one-dark.css';
+import './editorjs-readonly.css';
+import { renderBlocks } from './renderBlocks';
 import styled from 'styled-components';
 import { useSelector } from '@/app/store';
 import useModal from '@/app/hooks/useModal';
@@ -341,6 +343,11 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		font-weight: bold;
 	}
 
+	h2.custom-header-input {
+		margin: 0;
+		padding: 1px 2px;
+		line-height: inherit;
+	}
 	.custom-header-input {
 		border: none;
 		outline: none;
@@ -551,6 +558,16 @@ const Editor: React.FC<EditorProps> = ({
     return initialData;
   }, [initialData]);
 
+  // 읽기 화면은 서버에서 그린 HTML을 그대로 쓰고, 편집 모드로 바뀌는 순간부터 Editor.js를 띄운다.
+  const [editorActivated, setEditorActivated] = useState(!isReadOnly);
+  useEffect(() => {
+    if (!isReadOnly) setEditorActivated(true);
+  }, [isReadOnly]);
+  const staticHtml = useMemo(
+    () => (editorActivated ? '' : renderBlocks(parsedInitialData)),
+    [editorActivated, parsedInitialData]
+  );
+
   const renderHighlightedCode = () => {
     const editorElement = document.querySelector('#editorjs');
     if (!editorElement) return;
@@ -588,7 +605,7 @@ const Editor: React.FC<EditorProps> = ({
 
   useEffect(() => {
     const initEditor = async () => {
-      if (editorRef.current || !parsedInitialData) return;
+      if (editorRef.current || !parsedInitialData || !editorActivated) return;
 
       const [
         { default: EditorJS },
@@ -703,7 +720,7 @@ const Editor: React.FC<EditorProps> = ({
         clearTimeout(typingTimeoutRef.current);
       }
     };
-  }, [parsedInitialData, isReadOnly, onEditorReady, onEditorRef, handleTyping]);
+  }, [parsedInitialData, isReadOnly, editorActivated, onEditorReady, onEditorRef, handleTyping]);
 
   useEffect(() => {
     if (editorRef.current) {
@@ -730,7 +747,11 @@ const Editor: React.FC<EditorProps> = ({
 
   return (
     <EditorContainer $isReadOnly={isReadOnly} $maxwidth={editorMaxWidth} $isDark={isDarkMode}>
-      <StyledEditor id="editorjs" />
+      {editorActivated ? (
+        <StyledEditor id="editorjs" key="live" />
+      ) : (
+        <StyledEditor id="editorjs" key="static" dangerouslySetInnerHTML={{ __html: staticHtml }} />
+      )}
       <ModalPortal>
         <ConfirmModal message={modalMessage} onClose={closeModal} onCancel={() => {}} onConfirm={onConfirmPublish} />
       </ModalPortal>

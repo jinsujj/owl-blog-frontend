@@ -110,7 +110,8 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 
 	// state 
 	const [editorMaxWidth, setEditorMaxWidth] = useState<string>('650px');
-	const [isReadOnly, setIsReadOnly] = useState(false);
+	// 서버가 처음 그리는 화면은 읽기 모드. 글쓴이로 확인되면 아래 효과에서 편집 모드로 바뀐다.
+	const [isReadOnly, setIsReadOnly] = useState(true);
 	const isLogged = useSelector((state) => state.auth.isLogged);
 	const isDarkMode = useSelector((state) => state.common.isDark);
 	const userId = useSelector((state) => state.auth.id);
@@ -118,8 +119,8 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 	const router = useRouter();
 
 	// blog 
-	const [title, setTitle] = useState('');
-	const [editorData, setEditordata] = useState<OutputData>();
+	const [title, setTitle] = useState(post.title);
+	const [editorData, setEditordata] = useState<OutputData>(post.content);
 	const [availableTags, setAvailableTags] = useState<TagOption[]>();
 	const [selectedTags, setSelectedTags] = useState<TagOption[]>();
 	const [imageUrl, setImageUrl] = useState<string>('');

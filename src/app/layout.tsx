@@ -8,12 +8,12 @@ export const metadata = {
 	title: "부엉이 개발자 블로그",
 	description: "CTO가 되고픈 부엉이 블로그 입니다",
 	openGraph: {
-		url: "https://www.owl-dev.me",
+		url: "https://owl-dev.me",
 		title: "부엉이 개발자 블로그",
 		description: "CTO가 되고픈 부엉이 블로그 입니다",
 		images: [
 			{
-				url: "https://www.owl-dev.me/img/owl.svg",
+				url: "https://owl-dev.me/img/owl.svg",
 				width: 800,
 				height: 600,
 			},
