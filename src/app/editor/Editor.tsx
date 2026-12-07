@@ -73,6 +73,74 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		display: none;
 	}
 
+	.cdx-warning {
+		margin: 8px 0;
+		padding: 14px 16px 14px 48px;
+		border-left: 4px solid #f59e0b;
+		border-radius: 8px;
+		background: ${(props) => (props.$isDark ? "#2f2a1d" : "#fff8e6")};
+	}
+
+	.cdx-warning::before {
+		content: "!";
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		top: 15px;
+		left: 16px;
+		margin-top: 0;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: #f59e0b;
+		color: #fff;
+		font-size: 14px;
+		font-weight: 700;
+	}
+
+	.cdx-warning__title {
+		margin: 0;
+		padding: 0;
+		border: none;
+		box-shadow: none;
+		background: transparent;
+		font-weight: 600;
+		line-height: 1.6;
+	}
+
+	.tc-table {
+		font-size: 15px;
+	}
+
+	.tc-table--heading .tc-row:first-child {
+		background: ${(props) => (props.$isDark ? "#2a2a2a" : "#f3f4f6")};
+		font-weight: 700;
+	}
+
+	${(props) => props.$isReadOnly && `
+		.tc-table--heading .tc-row:first-child [contenteditable]:empty:before {
+			content: none;
+		}
+	`}
+
+	mark.cdx-marker {
+		padding: 0 2px;
+		color: inherit;
+		background: linear-gradient(transparent 58%, ${(props) => (props.$isDark ? "rgba(245, 158, 11, 0.45)" : "rgba(255, 212, 0, 0.5)")} 58%);
+	}
+
+	${(props) => props.$isReadOnly && `
+		h2.ce-header {
+			margin-top: 1.4em;
+			padding-bottom: 0.3em;
+			border-bottom: 1px solid ${props.$isDark ? "#333" : "#eaeaea"};
+		}
+
+		h3.ce-header {
+			margin-top: 1em;
+		}
+	`}
+
 	.embed-tool__caption {
 		display: flex;
 		align-items: center;
@@ -94,9 +162,20 @@ const EditorContainer = styled.div<EditorContainerProps>`
 		background-color: transparent !important;
 	}
 
-	.image-tool__caption{
-		display: none !important;
-	}
+	${(props) => props.$isReadOnly && `
+		.image-tool__caption {
+			padding: 8px 0 0;
+			border: none;
+			box-shadow: none;
+			text-align: center;
+			font-size: 14px;
+			color: ${props.$isDark ? "#9ca3af" : "#6b7280"};
+		}
+
+		.image-tool__caption:empty {
+			display: none;
+		}
+	`}
 
 	.custom-header {
 		border-left: 4px solid red;
