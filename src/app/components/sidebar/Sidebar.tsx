@@ -17,11 +17,13 @@ interface SideBarStyledProps {
 	$isSidebarOpen: boolean;
 }
 
+export const SIDEBAR_WIDTH = "230px";
+
 const SideBarContainer = styled.div<SideBarStyledProps>`
 	position: fixed;
 	top: 0%;
 	left: ${(props) => (props.$isSidebarOpen ? "0" : "-240px")};
-	width: 230px;
+	width: ${SIDEBAR_WIDTH};
 	height: 100%; 
 	background-color: ${(props) => tone(props.$isDark).bg};
 	border-right: 1px solid ${(props) => tone(props.$isDark).border};

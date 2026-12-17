@@ -3,14 +3,17 @@ import ReduxProvider from "./ReduxProvider";
 import StyledComponentsRegistry from "./registry";
 import "./globals.css";
 import TempSaveToast from "./components/toast/TempSaveToast";
+import { profileBio } from "./profile";
+
+const description = profileBio.join(" ");
 
 export const metadata = {
 	title: "부엉이 개발자 블로그",
-	description: "CTO가 되고픈 부엉이 블로그 입니다",
+	description,
 	openGraph: {
 		url: "https://owl-dev.me",
 		title: "부엉이 개발자 블로그",
-		description: "CTO가 되고픈 부엉이 블로그 입니다",
+		description,
 		images: [
 			{
 				url: "https://owl-dev.me/img/owl.svg",

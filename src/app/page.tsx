@@ -10,7 +10,7 @@ import { HiMiniSquares2X2, HiBars3 } from "react-icons/hi2";
 import ListView from "./components/View/ListView";
 import { commonAction } from "./store/common";
 import { useDispatch } from "react-redux";
-import SideBar from "./components/sidebar/Sidebar";
+import SideBar, { SIDEBAR_WIDTH } from "./components/sidebar/Sidebar";
 import WidthSlider from "./components/common/WidthSlder";
 import { createBlog, getBlogByType, getBlogSummary, Post } from "./api/blogApi";
 import { useRouter } from "next/navigation";
@@ -42,7 +42,7 @@ const HeaderWrapper = styled.header`
   width: 100%;
 `;
 
-const LayoutWrapper = styled.main<{ width: string }>`
+const LayoutWrapper = styled.main<{ width: string; $sidebarOpen: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,6 +51,12 @@ const LayoutWrapper = styled.main<{ width: string }>`
   width: 100%;
   margin: 0 auto;
   padding: 40px 24px 80px;
+
+  @media (min-width: 769px) {
+    --sidebar-width: ${({ $sidebarOpen }) => $sidebarOpen ? SIDEBAR_WIDTH : "0px"};
+    width: calc(100% - var(--sidebar-width));
+    margin-left: max(var(--sidebar-width), (100% - ${({ width }) => width}) / 2);
+  }
 `;
 
 const ToggleWrapper = styled.div`
@@ -101,6 +107,7 @@ const HomePage = () => {
 	const userId = useSelector((state) => state.auth.id);
 	const searchQuery = useSelector((state) => state.common.search);
 	const isDarkMode = useSelector((state) => state.common.isDark);
+	const sidebarOpen = useSelector((state) => state.common.toggle);
 	const [isListView, setIsListView] = useState(false);
 	const [editorMaxWidth, setEditorMaxWidth] = useState<string>('980px');
 	const [code, setCode] = useState<string | null>(null);
@@ -248,7 +255,7 @@ const HomePage = () => {
 			<SideBar />
 			<Suspense fallback={<div>인증 처리 중...</div>}>
 				<SearchParamsHandler onCodeReceived={setCode} />
-				<LayoutWrapper width={editorMaxWidth}>
+				<LayoutWrapper width={editorMaxWidth} $sidebarOpen={sidebarOpen}>
 					<UserProfile />
 					{renderTab === '글' && (
 						<>
