@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CoordinateVO } from '../api/historyApi';
-import { countBy, describeBrowser, describeReferrer, formatTime, groupReaders, isConfirmed, koreanDate, postTitle } from './visits';
+import { countBy, describeBrowser, describeReferrer, formatTime, groupReaders, isConfirmed, isOldRead, koreanDate, pageNumbers, postTitle } from './visits';
 
 const MAC_CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
 
@@ -20,7 +20,7 @@ describe('groupReaders', () => {
     ]);
     expect(rest).toHaveLength(0);
     expect(reader.visits.map((v) => v.blogId)).toEqual(['702', '452']);
-    expect(reader).toMatchObject({ from: '구글', browser: '맥 · 크롬', place: 'Seongnam-si, South Korea', isp: 'Korea Telecom' });
+    expect(reader).toMatchObject({ from: '구글', browser: '맥 · 크롬', place: 'Seongnam-si, 한국', isp: 'Korea Telecom' });
   });
 
   it('separates people who share one company IP', () => {
@@ -32,6 +32,23 @@ describe('groupReaders', () => {
     expect(isConfirmed(old)).toBe(false);
     expect(groupReaders([old])[0]).toMatchObject({ from: '-', browser: '예전 기록' });
   });
+});
+
+describe('isOldRead', () => {
+  it('leaves out old records that looked for a post that does not exist', () => {
+    expect(isOldRead(visit({ userAgent: null }))).toBe(true);
+    expect(isOldRead(visit({ userAgent: null, blogTitle: null as unknown as string }))).toBe(false);
+    expect(isOldRead(visit({}))).toBe(false);
+  });
+});
+
+describe('pageNumbers', () => {
+  it.each([
+    [1, 3, [1, 2, 3]],
+    [1, 9, [1, 2, 3, 4, 5]],
+    [5, 9, [3, 4, 5, 6, 7]],
+    [9, 9, [5, 6, 7, 8, 9]],
+  ])('page %i of %i', (page, total, expected) => expect(pageNumbers(page, total)).toEqual(expected));
 });
 
 describe('describeBrowser', () => {

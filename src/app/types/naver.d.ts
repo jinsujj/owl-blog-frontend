@@ -37,6 +37,7 @@ declare global {
         constructor(element: HTMLElement, options: MapOptions);
         getCenter(): LatLng;
         setCenter(latlng: LatLng): void;
+        destroy(): void;
       }
   
       class Marker {

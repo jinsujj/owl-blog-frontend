@@ -13,6 +13,9 @@ export type Reader = {
 // 브라우저가 직접 알린 방문만 독자로 본다. 예전 기록에는 봇이 섞여 있고 가려낼 정보가 없다
 export const isConfirmed = (visit: CoordinateVO) => !!visit.userAgent;
 
+// 없는 글 번호를 찾은 예전 기록은 사람이 읽은 것이 아니어서 함께 볼 때도 뺀다
+export const isOldRead = (visit: CoordinateVO) => !isConfirmed(visit) && !!visit.blogTitle;
+
 export const describeBrowser = (userAgent?: string | null): string => {
   if (!userAgent) return '예전 기록';
   const os =
@@ -51,6 +54,9 @@ export const describeReferrer = (referrer?: string | null): string => {
   return host;
 };
 
+export const placeName = (city: string, country: string) =>
+  [city, country === 'South Korea' ? '한국' : country].filter(Boolean).join(', ');
+
 // 회사처럼 여러 사람이 IP 하나를 같이 쓰는 곳이 있어 브라우저까지 같아야 한 독자로 묶는다
 export const groupReaders = (visits: CoordinateVO[]): Reader[] => {
   const groups = new Map<string, CoordinateVO[]>();
@@ -68,7 +74,7 @@ export const groupReaders = (visits: CoordinateVO[]): Reader[] => {
     return {
       key,
       ip,
-      place: [city, country].filter(Boolean).join(', '),
+      place: placeName(city, country),
       isp: isp ?? '',
       browser: describeBrowser(userAgent),
       from: userAgent ? routes.find((route) => route !== INTERNAL) ?? INTERNAL : '-',
@@ -81,6 +87,12 @@ export const countBy = <T,>(items: T[], name: (item: T) => string): [string, num
   const counts = new Map<string, number>();
   items.forEach((item) => counts.set(name(item), (counts.get(name(item)) ?? 0) + 1));
   return [...counts].sort((a, b) => b[1] - a[1]);
+};
+
+// 현재 페이지를 가운데 두고 최대 5개
+export const pageNumbers = (page: number, total: number): number[] => {
+  const first = Math.max(1, Math.min(page - 2, total - 4));
+  return Array.from({ length: Math.min(5, total) }, (_, i) => first + i);
 };
 
 export const postTitle = (visit: CoordinateVO) => visit.blogTitle?.trim() || `없는 글 (${visit.blogId}번)`;

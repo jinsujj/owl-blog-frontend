@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { CoordinateVO } from '../api/historyApi';
-import { formatTime, postTitle } from './visits';
+import { formatTime, placeName, postTitle } from './visits';
 
 export default function NaverMapWithMarkers({ visits }: { visits: CoordinateVO[] }) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -70,7 +70,7 @@ export default function NaverMapWithMarkers({ visits }: { visits: CoordinateVO[]
           overflow-y: auto;
           word-break: break-word;
         ">
-          <strong>${city}, ${country}</strong>
+          <strong>${placeName(city, country)}</strong>
           ${rows}
         </div>
       `;
@@ -88,7 +88,9 @@ export default function NaverMapWithMarkers({ visits }: { visits: CoordinateVO[]
         }
       });
     });
+
+    return () => map.destroy();
   }, [naverLoaded, visits]);
 
-  return <div id="map" ref={mapRef} style={{ width: '100%', height: '420px', zIndex: 1 }} />;
+  return <div id="map" ref={mapRef} style={{ width: '100%', height: '100%', zIndex: 1 }} />;
 }
