@@ -25,6 +25,7 @@ import useUtterances from "@/app/hooks/useUtterances";
 import { authAction } from "@/app/store/auth";
 import { checkTokenValidity, getKakaoUserInfo } from "@/app/api/loginApi";
 import { summaryBlog } from "@/app/api/aiApi";
+import { recordVisit } from "@/app/api/historyApi";
 import { useAutoSave, isDraftNewerThanServer } from '@/app/hooks/useAutoSave';
 
 interface StyledProps {
@@ -188,6 +189,11 @@ const BlogDetail: React.FC<BlogDetailProps> = ({ post }) => {
 			router.push('/');
 		}, 1000);
 	}
+
+	// 방문 기록
+	useEffect(() => {
+		recordVisit(post.id);
+	}, [post.id]);
 
 	// login token 
 	useEffect(() => {
