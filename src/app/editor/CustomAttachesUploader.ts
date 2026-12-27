@@ -8,6 +8,7 @@ const CustomAttachesUploader = {
     try {
       const response = await fetch(`${BASE_URL}/files/upload`, {
         method: "POST",
+        credentials: "include",
         body: formData,
       });
 

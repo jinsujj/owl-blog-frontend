@@ -4,6 +4,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URI;
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
+  withCredentials: true,
   headers: {
     'Accept': 'application/json',
     'Content-Type': 'multipart/form-data',
@@ -29,7 +30,7 @@ export const uploadThumbnail = async (file: File):Promise<thumbnailResponse> => 
 
 export const removeThumbnail = async (fileName: string):Promise<void> => {
     try {
-      const response = await axios.delete(`${BASE_URL}/files/upload`, {params: {fileName}});
+      const response = await axios.delete(`${BASE_URL}/files/upload`, {params: {fileName}, withCredentials: true});
       if (response.status === 200) 
         return response.data; 
       
