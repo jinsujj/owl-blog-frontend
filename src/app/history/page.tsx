@@ -10,7 +10,7 @@ import { authAction } from '../store/auth';
 import { useDispatch } from 'react-redux';
 import { useSelector } from '../store';
 import { useRouter } from 'next/navigation';
-import { tone } from '../styles/palette';
+import { card, theme, tone } from '../styles/palette';
 import { CoordinateVO, getVisitorCoordinatesHistory } from '../api/historyApi';
 import ReaderTable from './ReaderTable';
 import { countBy, groupReaders, isConfirmed, isOldRead, koreanDate, postTitle } from './visits';
@@ -24,7 +24,7 @@ const Container = styled.div<StyledProps>`
   min-height: 100vh;
 	margin: 0 auto;
 	padding-bottom: 80px;
-	background-color: ${(props) => tone(props.$isDark).bg};
+	background-color: ${(props) => (props.$isDark ? theme.dark.bg : theme.light.surface)};
 	color: ${(props) => tone(props.$isDark).text};
 `;
 
@@ -115,8 +115,7 @@ const OldToggle = styled.label<StyledProps>`
 const Empty = styled.p<StyledProps>`
   margin: 0;
   padding: 72px 20px;
-  border-radius: 12px;
-  background-color: ${(props) => tone(props.$isDark).surface};
+  ${(props) => card(props.$isDark)}
   font-size: 15px;
   text-align: center;
   color: ${(props) => tone(props.$isDark).sub};
@@ -125,11 +124,19 @@ const Empty = styled.p<StyledProps>`
 const Overview = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 40px;
+  gap: 20px;
 
   @media (max-width: 960px) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+  }
+`;
+
+const Summary = styled.div<StyledProps>`
+  padding: 20px 24px;
+  ${(props) => card(props.$isDark)}
+
+  @media (max-width: 768px) {
+    padding: 16px;
   }
 `;
 
@@ -171,24 +178,25 @@ const Totals = styled.dl<StyledProps>`
 `;
 
 const SectionTitle = styled.h2<StyledProps>`
-  margin: 24px 0 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: ${(props) => tone(props.$isDark).sub};
+  margin: 20px 0 8px;
+  padding-top: 20px;
+  border-top: 1px solid ${(props) => tone(props.$isDark).border};
+  font-size: 15px;
+  font-weight: 700;
 `;
 
 const CountList = styled.ol`
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
 
   li {
     display: flex;
     justify-content: space-between;
     gap: 20px;
-    padding: 4px 0;
+    padding: 7px 0;
   }
 
   span:first-child {
@@ -389,7 +397,7 @@ export default function MapPage() {
                   <MapContainer>
                     <NaverMapWithMarkers visits={shown} />
                   </MapContainer>
-                  <div>
+                  <Summary $isDark={isDarkMode}>
                     <Totals $isDark={isDarkMode}>
                       <div>
                         <dt>독자</dt>
@@ -412,7 +420,7 @@ export default function MapPage() {
                         <li key={route}><span>{route}</span><span>{count}명</span></li>
                       ))}
                     </CountList>
-                  </div>
+                  </Summary>
                 </Overview>
                 <ListTitle>독자 목록</ListTitle>
                 <ReaderTable readers={readers} />

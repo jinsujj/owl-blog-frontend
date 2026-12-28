@@ -37,3 +37,10 @@ export const theme = {
 } as const;
 
 export const tone = (isDark: boolean) => (isDark ? theme.dark : theme.light);
+
+// 회색 페이지 위에 올리는 카드
+export const card = (isDark: boolean) => `
+  border: 1px solid ${tone(isDark).border};
+  border-radius: 12px;
+  background-color: ${isDark ? theme.dark.surface : theme.light.bg};
+`;

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import styled from 'styled-components';
 import { useSelector } from '../store';
-import { tone } from '../styles/palette';
+import { card, tone } from '../styles/palette';
 import { formatTime, pageNumbers, postTitle, Reader } from './visits';
 
 interface StyledProps {
@@ -14,6 +14,11 @@ interface StyledProps {
 const PAGE_SIZE = 10;
 const POSTS_SHOWN = 2;
 
+const Card = styled.div<StyledProps>`
+  overflow: hidden;
+  ${(props) => card(props.$isDark)}
+`;
+
 const Table = styled.table<StyledProps>`
   width: 100%;
   border-collapse: collapse;
@@ -22,26 +27,25 @@ const Table = styled.table<StyledProps>`
   line-height: 1.6;
 
   th {
-    padding: 10px 16px;
+    padding: 12px 20px;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     text-align: left;
     color: ${(props) => tone(props.$isDark).sub};
-    background-color: ${(props) => tone(props.$isDark).surface};
-  }
-
-  th:first-child {
-    border-radius: 8px 0 0 8px;
-  }
-
-  th:last-child {
-    border-radius: 0 8px 8px 0;
+    background-color: ${(props) => tone(props.$isDark).hover};
   }
 
   td {
-    padding: 16px;
+    padding: 18px 20px;
     vertical-align: top;
-    border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
+  }
+
+  tbody tr + tr {
+    border-top: 1px solid ${(props) => tone(props.$isDark).border};
+  }
+
+  tbody tr:hover {
+    background-color: ${(props) => (props.$isDark ? tone(true).hover : tone(false).surface)};
   }
 
   @media (max-width: 768px) {
@@ -57,14 +61,12 @@ const Table = styled.table<StyledProps>`
 
     tr {
       display: block;
-      padding: 16px 0;
-      border-bottom: 1px solid ${(props) => tone(props.$isDark).border};
+      padding: 16px;
     }
 
     td {
       display: block;
       padding: 0;
-      border-bottom: none;
     }
 
     td + td {
@@ -221,27 +223,29 @@ export default function ReaderTable({ readers }: { readers: Reader[] }) {
 
   return (
     <div ref={topRef}>
-      <Table $isDark={isDark}>
-        <colgroup>
-          <col style={{ width: '24%' }} />
-          <col />
-          <col style={{ width: '14%' }} />
-          <col style={{ width: '16%' }} />
-        </colgroup>
-        <thead>
-          <tr>
-            <th>어디서</th>
-            <th>읽은 글</th>
-            <th>들어온 경로</th>
-            <th>기기</th>
-          </tr>
-        </thead>
-        <tbody>
-          {readers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((reader) => (
-            <ReaderRow key={reader.key} reader={reader} />
-          ))}
-        </tbody>
-      </Table>
+      <Card $isDark={isDark}>
+        <Table $isDark={isDark}>
+          <colgroup>
+            <col style={{ width: '24%' }} />
+            <col />
+            <col style={{ width: '14%' }} />
+            <col style={{ width: '16%' }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>어디서</th>
+              <th>읽은 글</th>
+              <th>들어온 경로</th>
+              <th>기기</th>
+            </tr>
+          </thead>
+          <tbody>
+            {readers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((reader) => (
+              <ReaderRow key={reader.key} reader={reader} />
+            ))}
+          </tbody>
+        </Table>
+      </Card>
       {totalPages > 1 && (
         <Pager $isDark={isDark} aria-label="독자 목록 페이지">
           <button type="button" disabled={page === 1} onClick={() => movePage(page - 1)}>이전</button>
